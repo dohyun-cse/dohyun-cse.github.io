@@ -1,0 +1,42 @@
+name: Answer a meeting poll
+description: Say when you are free for a meeting. Start from the poll's page, where you mark the times on a grid and the form is filled in for you.
+title: "Availability: "
+labels: [availability]
+body:
+  - type: markdown
+    attributes:
+      value: Submit this form to record your availability; submitting again later replaces your answer. Your name and the times you marked are stored in a public repository.
+  - type: input
+    id: poll
+    attributes:
+      label: Poll
+      description: Filled in from the poll's page; leave it as is
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Your name
+    validations:
+      required: true
+  - type: textarea
+    id: availability
+    attributes:
+      label: Availability
+      description: Filled in from the grid on the poll's page (times in UTC); leave it as is
+    validations:
+      required: true
+  - type: textarea
+    id: unavailable
+    attributes:
+      label: Not available
+      description: Optional. Times that cannot work for you, filled in from the grid (times in UTC); leave it as is
+    validations:
+      required: false
+  - type: input
+    id: note
+    attributes:
+      label: Note
+      description: Optional. Anything the organizer should know.
+    validations:
+      required: false

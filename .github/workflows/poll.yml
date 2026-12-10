@@ -1,0 +1,72 @@
+name: Meeting poll
+
+# Records meeting polls and answers sent through the issue forms (see poll/README.md).
+on:
+  issues:
+    types: [opened, reopened, labeled]
+  # The organizer's /accept or /decline on an answer sent after a poll's deadline.
+  issue_comment:
+    types: [created]
+  # A manual run sweeps all open poll issues (each run does that anyway).
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: meeting-poll
+  cancel-in-progress: false
+
+jobs:
+  record:
+    # The issue forms set a label, but GitHub silently drops a label that does not exist
+    # in the repository, so also accept the form's title prefix.
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+      github.event.issue.state == 'open' && !github.event.issue.pull_request && (
+        contains(github.event.issue.labels.*.name, 'poll')
+        || contains(github.event.issue.labels.*.name, 'availability')
+        || startsWith(github.event.issue.title, 'Poll:')
+        || startsWith(github.event.issue.title, 'Availability:')
+      ) && (
+        github.event_name != 'issue_comment'
+        || contains(github.event.comment.body, 'accept') || contains(github.event.comment.body, 'approve')
+        || contains(github.event.comment.body, 'decline') || contains(github.event.comment.body, 'reject')
+      ))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Process open poll issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node poll/scripts/process.js "$GITHUB_EVENT_PATH"
+
+      - name: Commit and push
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- poll/data)" ]; then
+            echo "No change to the polls"
+            exit 0
+          fi
+          git add poll/data
+          git commit -m "Meeting poll update${ISSUE:+ from #$ISSUE}"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH" && exit 0
+            echo "Push rejected, retrying ($attempt)"
+            sleep $((attempt * 3))
+          done
+          echo "Could not push after 5 attempts"
+          exit 1
