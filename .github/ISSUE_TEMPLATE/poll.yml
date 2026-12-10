@@ -1,0 +1,63 @@
+name: Create a meeting poll
+description: Ask people when they are free for a meeting. Start from the New poll page so the form is filled in for you.
+title: "Poll: "
+labels: [poll]
+body:
+  - type: markdown
+    attributes:
+      value: Submit this form to create the poll. A comment on this issue then gives you the link to share. Everything here appears on a public page.
+  - type: input
+    id: meeting_title
+    attributes:
+      label: Meeting title
+    validations:
+      required: true
+  - type: textarea
+    id: topic
+    attributes:
+      label: Topic
+      description: Optional. What the meeting is about.
+    validations:
+      required: false
+  - type: input
+    id: duration
+    attributes:
+      label: Duration (minutes)
+      description: A multiple of 30, for example 60
+    validations:
+      required: true
+  - type: textarea
+    id: dates
+    attributes:
+      label: Candidate dates
+      description: One date per line, as YYYY-MM-DD
+    validations:
+      required: true
+  - type: input
+    id: window
+    attributes:
+      label: Time window
+      description: The hours offered on each date, in the poll's time zone, for example 09:00-18:00
+    validations:
+      required: true
+  - type: input
+    id: timezone
+    attributes:
+      label: Time zone
+      description: The time zone of the window, as an IANA name such as America/New_York. Everyone can view the grid in their own time zone.
+    validations:
+      required: true
+  - type: input
+    id: respond_by
+    attributes:
+      label: Respond by
+      description: Optional. The last day for answers, as YYYY-MM-DD.
+    validations:
+      required: false
+  - type: input
+    id: show_others
+    attributes:
+      label: Show everyone's availability
+      description: yes or no. With no, the poll page shows only who has answered.
+    validations:
+      required: false

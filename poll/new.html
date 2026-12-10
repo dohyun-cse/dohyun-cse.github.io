@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%85%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/poll.css">
+<title>New meeting poll</title>
+</head>
+<body class="poll">
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Meeting poll</div>
+    <h1>New meeting poll</h1>
+    <p class="sub">Offer some dates and a daily time window. Everyone marks when they are free on a grid, in their own time zone, and the page shows the times that suit the most people.</p>
+  </header>
+
+  <section aria-label="Poll details">
+    <div class="controls">
+      <div class="field wide">
+        <label class="bar-label" for="title">Meeting title</label>
+        <input id="title" type="text" maxlength="120" placeholder="Remap paper sync">
+      </div>
+      <div class="field">
+        <label class="bar-label" for="duration">Duration</label>
+        <select id="duration"></select>
+      </div>
+    </div>
+    <div class="field wide">
+      <label class="bar-label" for="topic">Topic (optional)</label>
+      <textarea id="topic" maxlength="600" placeholder="Decide the numerical experiments for section 5"></textarea>
+    </div>
+
+    <div class="field wide">
+      <label class="bar-label" for="date">Candidate dates</label>
+      <div class="controls">
+        <div class="field"><input id="date" type="date"></div>
+        <div class="btns">
+          <button type="button" class="btn ghost" id="add-date">Add date</button>
+          <button type="button" class="btn ghost" id="add-week">Add the next 5 weekdays from it</button>
+        </div>
+      </div>
+      <ul class="date-chips" id="dates"></ul>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label class="bar-label" for="from">Each day from</label>
+        <select id="from"></select>
+      </div>
+      <div class="field">
+        <label class="bar-label" for="to">Until</label>
+        <select id="to"></select>
+      </div>
+      <div class="field">
+        <label class="bar-label" for="tz">Time zone of this window</label>
+        <select id="tz"></select>
+      </div>
+    </div>
+    <p class="hint">People answering can switch the grid to their own time zone; the window stays the one you set here.</p>
+
+    <div class="field wide">
+      <label class="bar-label" for="ptz">Where are the participants? (optional)</label>
+      <div class="controls">
+        <div class="field"><select id="ptz"></select></div>
+        <div class="btns"><button type="button" class="btn ghost" id="add-ptz">Add time zone</button></div>
+      </div>
+      <ul class="date-chips" id="ptzs"></ul>
+      <p class="hint">Add the participants&rsquo; time zones to see what your window means for them before you create the poll. This is only a preview: it is not saved with the poll, and it is remembered in this browser.</p>
+    </div>
+    <div id="zone-preview" hidden>
+      <div class="zstrip" id="zstrip" role="table" aria-label="The window in each time zone"></div>
+      <p class="zlegend"><span><i class="z-good"></i>8 am to 6 pm</span><span><i class="z-ok"></i>7 to 8 am, 6 to 10 pm</span><span><i class="z-bad"></i>10 pm to 7 am</span></p>
+      <p class="hint" id="zone-advice"></p>
+      <div class="btns"><button type="button" class="btn ghost" id="use-advice" hidden>Use that window</button></div>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label class="bar-label" for="respond-by">Respond by (optional)</label>
+        <input id="respond-by" type="date">
+      </div>
+      <label class="check"><input id="show-others" type="checkbox" checked> Show everyone&rsquo;s availability on the poll page</label>
+    </div>
+
+    <div class="submit-box">
+      <div class="submit-row">
+        <button type="button" class="btn primary big" id="create">Create poll</button>
+        <span class="summary" id="summary"></span>
+      </div>
+      <p class="error" id="error" hidden role="alert"></p>
+      <p class="hint">Opens a pre-filled GitHub form: press <em>Create</em> there. Within about a minute a comment on that issue gives you the link to share. You need to be signed in to GitHub.</p>
+    </div>
+  </section>
+
+  <p class="foot">Polls are stored in this <a href="https://github.com/dohyun-cse/dohyun-cse.github.io">public repository</a> and are visible to anyone. With <em>Show everyone&rsquo;s availability</em> off, the poll page hides the answers, but they are still in the repository.</p>
+</div>
+<script defer src="assets/poll-core.js"></script>
+<script defer src="assets/poll-zones.js"></script>
+<script defer src="assets/poll-new.js"></script>
+</body>
+</html>
