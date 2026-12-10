@@ -52,8 +52,6 @@
     return d.toISOString().slice(0, 10);
   }
   var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  $('date').value = shift(today, 7);
-  $('date').min = today;
   $('respond-by').min = today;
 
   function fail(message) {
@@ -71,8 +69,7 @@
       x.type = 'button';
       x.setAttribute('aria-label', 'Remove ' + Core.dateLabel(d));
       x.addEventListener('click', function () {
-        dates = dates.filter(function (y) { return y !== d; });
-        render();
+        setDate(d, false);
       });
       li.append(x);
       list.append(li);
@@ -81,42 +78,103 @@
     var to = Core.parseTime($('to').value);
     $('summary').textContent = dates.length
       ? dates.length + (dates.length === 1 ? ' date, ' : ' dates, ') + Core.clock(from) + ' to ' + (to === 1440 ? 'midnight' : Core.clock(to)) + ' ' + $('tz').value.replace(/_/g, ' ')
-      : 'No dates added yet';
+      : 'No dates picked yet';
+    drawCalendar();
     drawZones();
   }
 
-  function add(list) {
-    fail('');
-    list.forEach(function (d) {
-      if (Core.validDate(d) && dates.indexOf(d) === -1) dates.push(d);
-    });
-    dates.sort();
-    if (dates.length > Core.MAX_DATES) {
-      dates = dates.slice(0, Core.MAX_DATES);
-      fail('A poll can offer at most ' + Core.MAX_DATES + ' dates.');
+  // ---- The calendar: click a day to add or remove it, or drag across several ----
+
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var shown = today.slice(0, 7); // the month on screen, "YYYY-MM"
+  var painting = null; // while dragging: true adds days, false removes them
+
+  function setDate(d, on) {
+    var at = dates.indexOf(d);
+    if (on && at === -1) {
+      if (dates.length >= Core.MAX_DATES) return fail('A poll can offer at most ' + Core.MAX_DATES + ' dates.');
+      dates.push(d);
+      dates.sort();
+    } else if (!on && at !== -1) {
+      dates.splice(at, 1);
     }
+    fail('');
     render();
   }
 
-  $('add-date').addEventListener('click', function () {
-    var d = $('date').value;
-    if (!Core.validDate(d)) return fail('Pick a date first.');
-    add([d]);
-    $('date').value = shift(d, 1);
-  });
-  $('add-week').addEventListener('click', function () {
-    var d = $('date').value;
-    if (!Core.validDate(d)) return fail('Pick a date first.');
-    var out = [];
-    for (var cur = d; out.length < 5; cur = shift(cur, 1)) {
-      var wd = new Date(cur + 'T12:00:00Z').getUTCDay();
-      if (wd !== 0 && wd !== 6) out.push(cur);
+  function drawCalendar() {
+    var y = +shown.slice(0, 4), m = +shown.slice(5, 7);
+    $('cal-month').textContent = MONTH_NAMES[m - 1] + ' ' + y;
+    $('cal-prev').disabled = shown <= today.slice(0, 7);
+    var grid = $('cal-grid');
+    var focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.date : null;
+    grid.textContent = '';
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (w) { grid.append(el('div', 'cal-wd', w)); });
+    var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    var days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    for (var k = 0; k < first; k++) grid.append(el('div'));
+    for (var day = 1; day <= days; day++) {
+      var d = shown + '-' + (day < 10 ? '0' : '') + day;
+      var on = dates.indexOf(d) !== -1;
+      var b = el('button', 'cal-day' + (on ? ' on' : '') + (d === today ? ' today' : ''), String(day));
+      b.type = 'button';
+      b.dataset.date = d;
+      b.disabled = d < today;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', Core.dateLabel(d) + (on ? ', selected' : ''));
+      grid.append(b);
     }
-    add(out);
-    $('date').value = shift(out[4], 1);
+    if (focused) {
+      var again = grid.querySelector('[data-date="' + focused + '"]');
+      if (again) again.focus({ preventScroll: true });
+    }
+  }
+  function moveMonth(by) {
+    var d = new Date(Date.UTC(+shown.slice(0, 4), +shown.slice(5, 7) - 1 + by, 1));
+    shown = d.toISOString().slice(0, 7);
+    drawCalendar();
+  }
+  $('cal-prev').addEventListener('click', function () { moveMonth(-1); });
+  $('cal-next').addEventListener('click', function () { moveMonth(1); });
+
+  function dayAt(target) {
+    return target && target.dataset && target.dataset.date && !target.disabled ? target : null;
+  }
+  $('cal-grid').addEventListener('pointerdown', function (e) {
+    var b = dayAt(e.target);
+    if (!b || (e.button != null && e.button > 0)) return;
+    e.preventDefault();
+    b.focus({ preventScroll: true });
+    painting = dates.indexOf(b.dataset.date) === -1;
+    setDate(b.dataset.date, painting);
   });
+  window.addEventListener('pointermove', function (e) {
+    if (painting == null) return;
+    var b = dayAt(document.elementFromPoint(e.clientX, e.clientY));
+    if (b && $('cal-grid').contains(b) && (dates.indexOf(b.dataset.date) !== -1) !== painting) setDate(b.dataset.date, painting);
+  });
+  window.addEventListener('pointerup', function () { painting = null; });
+  window.addEventListener('pointercancel', function () { painting = null; });
+  // Keyboard: Space or Enter toggles the focused day; arrow keys move between days.
+  $('cal-grid').addEventListener('keydown', function (e) {
+    var b = dayAt(e.target);
+    if (!b) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      setDate(b.dataset.date, dates.indexOf(b.dataset.date) === -1);
+      return;
+    }
+    var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    var next = shift(b.dataset.date, step);
+    if (next < today) return;
+    if (next.slice(0, 7) !== shown) { shown = next.slice(0, 7); drawCalendar(); }
+    var target = $('cal-grid').querySelector('[data-date="' + next + '"]');
+    if (target) target.focus();
+  });
+
   ['from', 'to', 'tz'].forEach(function (id) { $(id).addEventListener('change', render); });
-  $('date').addEventListener('change', drawZones);
 
   // ---- Preview: what the window means in the participants' time zones ----
   // Not part of the poll; the list is kept in this browser only.
@@ -133,9 +191,9 @@
     if (m >= 420 && m < 1320) return 'ok';
     return 'bad';
   }
-  // The date the preview is worked out for: the first candidate date, else the date picker's.
+  // The date the preview is worked out for: the first candidate date, else today.
   function refDate() {
-    return dates[0] || (Core.validDate($('date').value) ? $('date').value : today);
+    return dates[0] || today;
   }
   function span(a, b, baseDate) {
     var days = Math.round((Date.parse(b.date) - Date.parse(baseDate)) / 86400000);
@@ -246,7 +304,7 @@
     var from = Core.parseTime($('from').value);
     var to = Core.parseTime($('to').value);
     if (!title) { $('title').focus(); return fail('Give the meeting a title.'); }
-    if (!dates.length) return fail('Add at least one candidate date.');
+    if (!dates.length) return fail('Pick at least one candidate date on the calendar.');
     if (to - from < duration) return fail('The daily window is shorter than the meeting. Widen it or shorten the meeting.');
     var by = $('respond-by').value;
     if (by && by > dates[dates.length - 1]) return fail('The "Respond by" date is after the last candidate date.');

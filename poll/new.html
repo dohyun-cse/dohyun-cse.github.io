@@ -23,7 +23,7 @@
     <div class="controls">
       <div class="field wide">
         <label class="bar-label" for="title">Meeting title</label>
-        <input id="title" type="text" maxlength="120" placeholder="Remap paper sync">
+        <input id="title" type="text" maxlength="120" placeholder="Meeting title">
       </div>
       <div class="field">
         <label class="bar-label" for="duration">Duration</label>
@@ -32,17 +32,18 @@
     </div>
     <div class="field wide">
       <label class="bar-label" for="topic">Topic (optional)</label>
-      <textarea id="topic" maxlength="600" placeholder="Decide the numerical experiments for section 5"></textarea>
+      <textarea id="topic" maxlength="600" placeholder="Topic"></textarea>
     </div>
 
     <div class="field wide">
-      <label class="bar-label" for="date">Candidate dates</label>
-      <div class="controls">
-        <div class="field"><input id="date" type="date"></div>
-        <div class="btns">
-          <button type="button" class="btn ghost" id="add-date">Add date</button>
-          <button type="button" class="btn ghost" id="add-week">Add the next 5 weekdays from it</button>
+      <span class="bar-label" id="cal-label">Candidate dates</span>
+      <div class="cal" id="cal" role="group" aria-labelledby="cal-label">
+        <div class="cal-head">
+          <button type="button" class="btn ghost" id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+          <span class="cal-month" id="cal-month" aria-live="polite"></span>
+          <button type="button" class="btn ghost" id="cal-next" aria-label="Next month">&rsaquo;</button>
         </div>
+        <div class="cal-grid" id="cal-grid"></div>
       </div>
       <ul class="date-chips" id="dates"></ul>
     </div>
