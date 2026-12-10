@@ -219,3 +219,17 @@ body.poll {
 .zlegend i.z-good { background: var(--mine-soft); }
 .zlegend i.z-ok { background: var(--warn-soft); }
 .zlegend i.z-bad { background: var(--lunch-soft); }
+
+/* New poll: the calendar for picking candidate dates. */
+.cal { display: inline-flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); max-width: 100%; width: 380px; user-select: none; -webkit-user-select: none; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-head .btn { width: 40px; height: 40px; padding: 0; font-size: 22px; line-height: 1; border-radius: 8px; }
+.cal-head .btn[disabled] { opacity: .35; }
+.cal-month { font-family: var(--font-display); font-weight: 600; font-size: 19px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; touch-action: none; }
+.cal-wd { text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 2px 0 4px; }
+.cal-day { font: inherit; font-size: 15px; height: 40px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--fg); cursor: pointer; padding: 0; }
+.cal-day:hover:not([disabled]) { border-color: var(--muted); }
+.cal-day.today { border-color: var(--line); font-weight: 700; }
+.cal-day.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.cal-day[disabled] { color: var(--muted); opacity: .4; cursor: default; }
